@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Dos Ubat Pediatrik</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Mengimport fon gaya Komik dari Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            /* Fon utama untuk teks biasa */
+            font-family: 'Comic Neue', cursive;
+            font-weight: 700;
+            /* Corak titik-titik (halftone/polka) gaya buku komik */
+            background-color: #38bdf8; 
+            background-image: radial-gradient(#0284c7 15%, transparent 16%), radial-gradient(#0284c7 15%, transparent 16%);
+            background-size: 30px 30px;
+            background-position: 0 0, 15px 15px;
+        }
+
+        .font-comic-header {
+            /* Fon khas untuk tajuk besar */
+            font-family: 'Bangers', cursive;
+            letter-spacing: 1px;
+        }
+
+        /* Bayang-bayang gaya komik */
+        .comic-shadow {
+            border: 4px solid #000;
+            box-shadow: 8px 8px 0px #000;
+            transition: all 0.2s ease-in-out;
+        }
+        
+        .comic-shadow-sm {
+            border: 3px solid #000;
+            box-shadow: 4px 4px 0px #000;
+        }
+
+        .comic-shadow-sm:focus {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0px #000;
+            outline: none;
+        }
+
+        /* Animasi pop */
+        .pop-in {
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Menghilangkan butang scroll pada input nombor */
+        input[type="number"]::-webkit-inner-spin-button, 
+        input[type="number"]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+    </style>
+</head>
+<body class="text-slate-900 min-h-screen flex items-center justify-center p-4">
+
+    <!-- Bekas Utama (Main Container) -->
+    <div class="bg-white rounded-2xl w-full max-w-md comic-shadow overflow-hidden relative">
+        
+        <!-- Pengepala (Header) bergaya Komik -->
+        <div class="bg-red-500 p-6 text-center border-b-4 border-black relative">
+            <!-- Elemen hiasan -->
+            <div class="absolute -top-3 -left-3 bg-yellow-400 text-black font-comic-header text-xl py-1 px-3 rounded-lg border-2 border-black rotate-[-10deg] shadow-[2px_2px_0px_#000]">
+                ZAP!
+            </div>
+            
+            <h1 class="text-4xl font-comic-header text-white drop-shadow-[2px_2px_0px_rgba(0,0,0,1)] uppercase">
+                Dos Pediatrik
+            </h1>
+            <p class="text-white font-bold mt-2 bg-black/20 inline-block px-3 py-1 rounded-full text-sm border border-black">
+                Kalkulator Berat Badan
+            </p>
+        </div>
+
+        <div class="p-6 space-y-6 bg-yellow-50">
+            <!-- Input Berat Pesakit -->
+            <div>
+                <label for="weight" class="block text-lg font-bold text-black mb-2 uppercase tracking-wide">Berat Pesakit (kg):</label>
+                <div class="relative">
+                    <input type="number" id="weight" step="0.1" min="0.1" value="10" 
+                           class="w-full pl-4 pr-12 py-3 bg-white comic-shadow-sm rounded-xl text-xl font-bold" 
+                           placeholder="0.0">
+                    <div class="absolute inset-y-0 right-0 flex items-center pr-4 pointer-events-none">
+                        <span class="text-black font-extrabold text-lg">KG</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pilihan Ubat -->
+            <div>
+                <label for="medication" class="block text-lg font-bold text-black mb-2 uppercase tracking-wide">Pilih Ubat:</label>
+                <select id="medication" 
+                        class="w-full px-4 py-3 bg-white comic-shadow-sm rounded-xl text-lg font-bold appearance-none cursor-pointer">
+                    <option value="" disabled>-- Sila Pilih Ubat --</option>
+                    <!-- Pilihan akan dimasukkan melalui JavaScript -->
+                </select>
+            </div>
+
+            <!-- Kotak Keputusan (Boom Effect) -->
+            <div id="result-container" class="mt-6 bg-yellow-400 comic-shadow rounded-2xl p-6 text-center pop-in relative">
+                <p class="text-sm text-black font-bold mb-1 uppercase tracking-wider">Dos Setiap Pemberian</p>
+                <h2 id="calculated-dose" class="text-6xl font-comic-header text-white drop-shadow-[3px_3px_0px_#000] my-2 tracking-wide">
+                    0.00 <span class="text-3xl text-black drop-shadow-none">ml</span>
+                </h2>
+                
+                <div class="mt-4 pt-4 border-t-4 border-black grid grid-cols-2 gap-2 text-left">
+                    <div class="bg-white p-2 rounded-lg border-2 border-black">
+                        <p class="text-[10px] text-gray-600 uppercase font-bold">Kekerapan</p>
+                        <p id="med-freq" class="font-bold text-black text-lg">-</p>
+                    </div>
+                    <div class="bg-white p-2 rounded-lg border-2 border-black">
+                        <p class="text-[10px] text-gray-600 uppercase font-bold">Rujukan</p>
+                        <p id="med-ref" class="font-bold text-black text-lg">-</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Amaran / Disclaimer -->
+            <div class="mt-4 p-3 bg-red-100 rounded-xl comic-shadow-sm flex items-start space-x-3">
+                <span class="text-2xl">⚠️</span>
+                <p class="text-xs text-black font-bold leading-tight">
+                    PERHATIAN! Alat ini sekadar panduan. Sila rujuk doktor atau ahli farmasi bertauliah untuk pengesahan dos.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Skrip Logik (Tidak berubah dari versi sebelumnya) -->
+    <script>
+        const medsData = [
+            { name: "AMOXCILLIN 250MG/5ML", dose_mg_kg: 15.0, strength_mg: 250.0, strength_ml: 5.0, frequency: "TDS" },
+            { name: "AZITHROMYCIN 200MG/5ML", dose_mg_kg: 15.0, strength_mg: 200.0, strength_ml: 5.0, frequency: "OD" },
+            { name: "AUGMENTIN 228MG/5ML", dose_mg_kg: 12.5, strength_mg: 200.0, strength_ml: 5.0, frequency: "BD" },
+            { name: "AUGMENTIN 457MG/5ML", dose_mg_kg: 12.5, strength_mg: 457.0, strength_ml: 5.0, frequency: "BD" },
+            { name: "CEPHALEXIN 250MG/5ML", dose_mg_kg: 25.0, strength_mg: 250.0, strength_ml: 5.0, frequency: "BD" },
+            { name: "CEFIXIME 100MG/5ML", dose_mg_kg: 8.0, strength_mg: 100.0, strength_ml: 5.0, frequency: "OD" },
+            { name: "EES 400MG/5ML", dose_mg_kg: 30.0, strength_mg: 400.0, strength_ml: 5.0, frequency: "BD" },
+            { name: "METRONIDAZOLE 200MG/5ML", dose_mg_kg: 7.5, strength_mg: 200.0, strength_ml: 5.0, frequency: "TDS" },
+            { name: "PCM 250MG/5ML", dose_mg_kg: 15.0, strength_mg: 250.0, strength_ml: 5.0, frequency: "TDS/QID" },
+            { name: "IBUPROFEN 100MG/5ML", dose_mg_kg: 5.0, strength_mg: 100.0, strength_ml: 5.0, frequency: "TDS/QID" },
+            { name: "MEFENAMIC ACID 125MG/5ML", dose_mg_kg: 8.3, strength_mg: 125.0, strength_ml: 5.0, frequency: "TDS" },
+            { name: "DESLORATADINE 2.5MG/5ML", dose_mg_kg: 0.1, strength_mg: 2.5, strength_ml: 5.0, frequency: "OD" },
+            { name: "PIRITON 2MG ANTIHISTAMINE", dose_mg_kg: 0.1, strength_mg: 2.0, strength_ml: 5.0, frequency: "TDS" },
+            { name: "PIRITON 4MG ALLERSIN", dose_mg_kg: 0.1, strength_mg: 4.0, strength_ml: 5.0, frequency: "TDS" },
+            { name: "POLARAX 2MG DEXCHLORAMINE", dose_mg_kg: 0.05, strength_mg: 2.0, strength_ml: 5.0, frequency: "TDS" },
+            { name: "SALBUTAMOL SYRUP 2MG/5ML", dose_mg_kg: 0.1, strength_mg: 2.0, strength_ml: 5.0, frequency: "QID/TDS" },
+            { name: "PREDNISOLONE 3MG/5ML", dose_mg_kg: 1.0, strength_mg: 3.0, strength_ml: 5.0, frequency: "OD" },
+            { name: "PREDNISOLONE 5MG/5ML", dose_mg_kg: 1.0, strength_mg: 5.0, strength_ml: 5.0, frequency: "OD" },
+            { name: "PREDNISOLONE 10MG/5ML", dose_mg_kg: 1.0, strength_mg: 10.0, strength_ml: 5.0, frequency: "OD" },
+            { name: "ASUMALIFE (ketotifen)", dose_mg_kg: 0.25, strength_mg: 1.0, strength_ml: 1.0, frequency: "BD" },
+            { name: "BROMHEXINE 4MG/5ML", dose_mg_kg: 0.3, strength_mg: 4.0, strength_ml: 5.0, frequency: "TDS" },
+            { name: "AXOL 15MG/5ML (ambroxol)", dose_mg_kg: 0.5, strength_mg: 15.0, strength_ml: 5.0, frequency: "TDS" },
+            { name: "RHINATHIOL 100mg/5ml", dose_mg_kg: 10.0, strength_mg: 100.0, strength_ml: 5.0, frequency: "TDS" },
+            { name: "PAEDICOF (Dex+Dex+Pse)", dose_mg_kg: 0.05, strength_mg: 1.0, strength_ml: 5.0, frequency: "TDS" },
+            { name: "DEXTROMETHORPHAN 15MG/5ML", dose_mg_kg: 0.2, strength_mg: 15.0, strength_ml: 5.0, frequency: "TDS" },
+            { name: "DIMENHYDRINATE 15MG/5ML", dose_mg_kg: 1.0, strength_mg: 15.0, strength_ml: 5.0, frequency: "TDS" },
+            { name: "DOMPERIDONE 5MG/5ML (Motigut)", dose_mg_kg: 0.25, strength_mg: 5.0, strength_ml: 5.0, frequency: "TDS" },
+            { name: "HYSOCINE 5MG/5ML (Buscopan)", dose_mg_kg: 0.5, strength_mg: 5.0, strength_ml: 5.0, frequency: "TDS/QID" },
+            { name: "LACTUL 3.3G/5ML (lactulose)", dose_mg_kg: 0.5, strength_mg: 1.0, strength_ml: 1.0, frequency: "OD/BD" }
+        ];
+
+        const weightInput = document.getElementById('weight');
+        const medicationSelect = document.getElementById('medication');
+        const calculatedDoseEl = document.getElementById('calculated-dose');
+        const medFreqEl = document.getElementById('med-freq');
+        const medRefEl = document.getElementById('med-ref');
+        const resultContainer = document.getElementById('result-container');
+
+        function populateMedications() {
+            medsData.forEach((med, index) => {
+                const option = document.createElement('option');
+                option.value = index;
+                option.textContent = med.name;
+                medicationSelect.appendChild(option);
+            });
+            medicationSelect.selectedIndex = 1;
+        }
+
+        function calculateDose() {
+            const weight = parseFloat(weightInput.value);
+            const selectedIndex = medicationSelect.value;
+
+            // Kesan pop (animasi) setiap kali menukar nilai
+            resultContainer.classList.remove('pop-in');
+            void resultContainer.offsetWidth;
+            resultContainer.classList.add('pop-in');
+
+            if (isNaN(weight) || weight <= 0) {
+                calculatedDoseEl.innerHTML = `0.00 <span class="text-3xl text-black drop-shadow-none">ml</span>`;
+                medFreqEl.textContent = "-";
+                medRefEl.textContent = "-";
+                return;
+            }
+
+            if (selectedIndex === "") return;
+
+            const med = medsData[selectedIndex];
+            
+            const doseML = (weight * med.dose_mg_kg * med.strength_ml) / med.strength_mg;
+
+            calculatedDoseEl.innerHTML = `${doseML.toFixed(2)} <span class="text-3xl text-black drop-shadow-none">ml</span>`;
+            medFreqEl.textContent = med.frequency;
+            medRefEl.textContent = `${med.dose_mg_kg} mg/kg`;
+        }
+
+        weightInput.addEventListener('input', calculateDose);
+        medicationSelect.addEventListener('change', calculateDose);
+
+        populateMedications();
+        calculateDose();
+    </script>
+</body>
+</html>
